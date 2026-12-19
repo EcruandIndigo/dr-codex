@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Observability and SLO"
+  short_description: "Define or verify an SLI/SLO for a named user journey and its supporting signal."
+policy:
+  allow_implicit_invocation: false

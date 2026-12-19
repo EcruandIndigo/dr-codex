@@ -1,0 +1,6 @@
+interface:
+  display_name: "Dr. Codex Architecture"
+  short_description: "Review a consequential system boundary"
+  default_prompt: "Use $dr-codex-architecture to review this specific architecture decision."
+policy:
+  allow_implicit_invocation: false

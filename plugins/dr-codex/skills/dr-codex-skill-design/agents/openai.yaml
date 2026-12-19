@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Skill Selection and Design"
+  short_description: "Find a minimal capability or draft a skill contract only when reusable guidance is needed."
+policy:
+  allow_implicit_invocation: false

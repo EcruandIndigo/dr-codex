@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Independent Consult"
+  short_description: "Plan and reconcile bounded independent evidence lanes when parallel review is authorized."
+policy:
+  allow_implicit_invocation: false

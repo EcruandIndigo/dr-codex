@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Dependency Upgrade"
+  short_description: "evaluate or apply a scoped dependency update against its lockfile and compatibility tests"
+policy:
+  allow_implicit_invocation: false

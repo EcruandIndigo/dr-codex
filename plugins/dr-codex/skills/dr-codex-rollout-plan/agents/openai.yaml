@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Rollout Planning"
+  short_description: "Design a gated promotion, validation, and recovery plan without executing a deployment."
+policy:
+  allow_implicit_invocation: false

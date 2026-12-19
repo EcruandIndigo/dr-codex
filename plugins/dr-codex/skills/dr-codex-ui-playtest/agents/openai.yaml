@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex UI and Game Playtest"
+  short_description: "Evaluate a named interface interaction or playable scenario on the actual candidate."
+policy:
+  allow_implicit_invocation: false

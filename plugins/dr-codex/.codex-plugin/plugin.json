@@ -1,0 +1,9 @@
+{
+  "name": "dr-codex",
+  "version": "2.1.0",
+  "description": "Explicit, evidence-first engineering consults with public references and optional local lifecycle cues.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Dr. Codex"
+  }
+}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Dr. Codex Verification"
+  short_description: "Verify the exact candidate against a stated bar"
+  default_prompt: "Use $dr-codex-verification to inspect evidence for this exact candidate."
+policy:
+  allow_implicit_invocation: false

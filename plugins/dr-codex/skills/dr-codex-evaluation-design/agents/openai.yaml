@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Reproducible Evaluation Design"
+  short_description: "Design a fair model or system comparison without claiming scores or running unapproved benchmarks."
+policy:
+  allow_implicit_invocation: false

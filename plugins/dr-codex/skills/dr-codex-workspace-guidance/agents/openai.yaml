@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Workspace Guidance"
+  short_description: "Review or draft a narrow repository instruction file for stable project conventions."
+policy:
+  allow_implicit_invocation: false

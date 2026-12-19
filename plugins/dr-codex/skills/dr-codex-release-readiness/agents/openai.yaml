@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Release Readiness"
+  short_description: "decide whether an exact release candidate meets evidence, approval, and recovery gates"
+policy:
+  allow_implicit_invocation: false

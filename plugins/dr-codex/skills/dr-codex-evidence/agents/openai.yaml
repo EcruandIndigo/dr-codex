@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evidence Reconciliation"
+policy:
+  allow_implicit_invocation: false

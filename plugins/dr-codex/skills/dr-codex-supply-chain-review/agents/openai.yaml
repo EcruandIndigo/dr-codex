@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Supply-Chain Evidence Review"
+  short_description: "Review one software artifact's provenance, dependency inventory, or release integrity evidence."
+policy:
+  allow_implicit_invocation: false

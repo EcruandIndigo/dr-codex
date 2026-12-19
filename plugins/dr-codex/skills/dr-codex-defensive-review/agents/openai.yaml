@@ -1,0 +1,6 @@
+interface:
+  display_name: "Defensive Review"
+  short_description: "Explicit Dr. Codex specialist: Defensive Review"
+  default_prompt: "Use $dr-codex-defensive-review on a bounded read-only task."
+policy:
+  allow_implicit_invocation: false

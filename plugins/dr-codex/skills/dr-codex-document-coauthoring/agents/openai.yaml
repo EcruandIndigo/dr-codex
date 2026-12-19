@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Document Coauthoring"
+  short_description: "Draft or revise a specified technical document for a defined reader and decision."
+policy:
+  allow_implicit_invocation: false

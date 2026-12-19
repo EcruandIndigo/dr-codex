@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Database Change"
+  short_description: "review a schema or data migration for compatibility, lock risk, reconciliation and rollback"
+policy:
+  allow_implicit_invocation: false

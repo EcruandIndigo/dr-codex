@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex CI Triage"
+  short_description: "identify what failed or did not run in CI for a specific candidate"
+policy:
+  allow_implicit_invocation: false

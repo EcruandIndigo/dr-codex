@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Code Tour"
+  short_description: "Prepare a version-bound, source-linked walkthrough for onboarding, a review, or a single flow."
+policy:
+  allow_implicit_invocation: false

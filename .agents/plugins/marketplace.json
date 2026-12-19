@@ -1,0 +1,20 @@
+{
+  "name": "dr-codex-local-v21",
+  "interface": {
+    "displayName": "Dr. Codex Local 2.1"
+  },
+  "plugins": [
+    {
+      "name": "dr-codex",
+      "source": {
+        "source": "local",
+        "path": "./plugins/dr-codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

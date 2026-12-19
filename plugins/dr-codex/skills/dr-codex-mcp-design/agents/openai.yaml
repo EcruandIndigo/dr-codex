@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex MCP Interface Design"
+  short_description: "Design or review one MCP tool contract, its error semantics, and its authority boundary."
+policy:
+  allow_implicit_invocation: false

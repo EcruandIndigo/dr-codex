@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dr. Codex Test and Debugging Design"
+  short_description: "Choose a focused regression, property, or diagnosis check for a stated behavior question."
+policy:
+  allow_implicit_invocation: false

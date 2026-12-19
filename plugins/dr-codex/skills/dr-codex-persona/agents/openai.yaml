@@ -1,0 +1,6 @@
+interface:
+  display_name: "Dr. Codex Persona"
+  short_description: "Choose a concise, original Dr. Codex role"
+  default_prompt: "Use $dr-codex-persona to present the requested work in the role I selected."
+policy:
+  allow_implicit_invocation: false
