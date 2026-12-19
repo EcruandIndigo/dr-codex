@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex CI Triage"
-  short_description: "identify what failed or did not run in CI for a specific candidate"
+  short_description: "Identify which CI check failed, skipped or never ran"
+  default_prompt: "Use $dr-codex-ci-triage to explain the first failing CI step and identify the exact revision tested."
 policy:
   allow_implicit_invocation: false

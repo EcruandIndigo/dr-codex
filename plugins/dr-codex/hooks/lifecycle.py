@@ -21,19 +21,50 @@ ROLES = {
     "Debugger": "Verify the first concrete failure before retrying.",
     "Curator": "Prefer one verified capability that fills the actual gap.",
     "Trail Guide": "Reconnect the last verified checkpoint to the current request.",
-    "Night Watchman": "Describe just one verified issue in the authorized interval.",
+    "Night Watchman": "Lead with the most consequential verified finding, if any. Preserve the requested coverage.",
     "Vacationer": "Give a short, factual wrap-up and leave optional work optional.",
 }
 ROLE_NAME = {name.casefold(): name for name in ROLES}
-EXPLICIT = re.compile(r"^(?:\$dr-codex-persona\s+|dr\.? codex\s+(?:persona|role)\s*:\s*)([a-z ]{1,32})(?=[\n\r;:]|\s+[—–-]|$)", re.I)
-NATURAL = (
-    ("Debugger", r"^(debug|diagnose|investigate|why).{0,64}\b(fail\w*|retry|retries|error|regression)\b"),
-    ("Architect", r"^(review|compare|design|assess).{0,52}\b(architecture|boundar\w*|topology|data flow)\b"),
-    ("Curator", r"^(find|compare|choose|review|audit|recommend).{0,40}\bskills?\b"),
-    ("Trail Guide", r"^(resume|pick up|continue)\s+(the |this )?(work|project|implementation|review|task)\b"),
-    ("Explorer", r"^(?:/plan\b|(?:help me )?plan\s+(the |this |a |our )?[a-z])"),
+INVOCATION = re.compile(
+    r"^\$(?:dr-codex:)?dr-codex(-verification|-persona)?(?=\s|:\s|$):?\s*", re.I,
 )
-VERIFY = re.compile(r"^(verify|validate|check)\s+(the |this )?(exact |final )?(candidate|deliverable|release|result)\b", re.I)
+DIRECTIVE = re.compile(r"^dr\.? codex\s+(?:persona|role)\s*:\s*", re.I)
+SELECTION = re.compile(r"^([a-z ]{1,32})(?=[\n\r;:]|\s+[—–-]|$)", re.I)
+LITERAL = re.compile(r"""(?<!\w)([`'"]).*?\1(?!\w)|“.*?”|‘.*?’""")
+PLAIN_TEXT = re.compile(
+    r"^(?:review|check|compare|find)\s+(?:the\s+)?(?:spelling|grammar|punctuation|wording|phrase|word)\b"
+    r"|^(?:how (?:do|would) (?:you|we|i) )?(?:spell|translate|rewrite|capitalize|pluralize)\b"
+    r"|^plan\s+(?:\w+\s+)?(?:is|was|means|refers)\b", re.I,
+)
+# Match both the request and a relevant subject. A number, title or tool
+# name alone is weak evidence. Only the bounded prompt head is considered.
+NATURAL = (
+    ("Debugger", r"^(?:debug|diagnose|investigate|trace|isolate|why|troubleshoot|assess the risk)\b"
+                 r".{0,88}\b(?:fail\w*|retry|retries|errors?|regressions?|crash\w*|timeouts?|broken|"
+                 r"(?:http|status|returns?|returning|response)\s+[45]\d\d)\b"
+                 r"|\b(?:fail\w*|errors?|regressions?|crash\w*|timeouts?)\b.{0,80}"
+                 r"\b(?:debug|diagnose|investigate|isolate|root cause|why|troubleshoot)\b"),
+    ("Architect", r"^(review|compare|design|assess|decide|define|where|which|who|how)\b"
+                  r".{0,72}\b(architecture|boundar\w*|topology|data flow|interfaces?|"
+                  r"dependenc(?:y|ies)|responsibilities)\b"
+                  r"|^(?:review|design|assess|decide|define|where|which|who|how)\b(?=.{0,76}\b(?:owns?|ownership)\b).{0,88}"
+                  r"\b(?:module|component|layer|service|system|team|api|client|server|schema|package)s?\b"),
+    ("Curator", r"^(?:find|compare|choose|review|audit|recommend|select|suggest|which)\b"
+                r".{0,64}\b(?:skills?|tools?|plugins?|utilities|utility)\b"
+                r"|\b(?:missing|lack|need|needs)\b.{0,64}\b(?:recommend|suggest|find|choose)\b"
+                r".{0,32}\b(?:one|tools?|skills?|utility|plugins?)\b"
+                r"|^(?:turn|make|build|create|design)\b.{0,80}\breusable (?:skill|tool)\b"),
+    ("Trail Guide", r"^(resume|pick up|continue|get back to)\b.{0,84}"
+                    r"\b(work|project|implementation|review|task|checkpoint|left off|handoff|progress)\b"),
+    ("Explorer", r"^(?:/plan\b|plan\s+[a-z]|(?:suggest|propose|give|outline|draft|create|what should|how (?:can|should))"
+                 r"\b.{0,72}\b(?:experiments?|plan|milestones?|next steps?|try first)\b)"),
+)
+VERIFY = re.compile(
+    r"^(?:(?:apply|change|edit|fix|patch|update|implement|make)\b(?:(?!\.\s)[^!?\n]){0,100}\b(?:and|then)\s+)?"
+    r"(?:verify|validate|check|confirm)\s+(?:(?:the|this|our|my)\s+)?"
+    r"(?:(?:exact|final|actual|saved|updated)\s+)?(?:candidate|deliverable|release|result|patch|change|fix|artifact)s?\b",
+    re.I,
+)
 LIMIT = 32768
 MAX_SCOPES = 32
 LIFETIME = 6 * 60 * 60
@@ -52,18 +83,32 @@ def context(event, message):
     return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": message}}
 
 
-def select_role(prompt):
+def classify_prompt(prompt):
+    """Return role, explicit selection and verification intent for one prompt."""
     head = prompt[:240].lstrip()
-    match = EXPLICIT.match(head)
-    if match:
-        role = ROLE_NAME.get(match.group(1).strip().casefold())
-        return role, True
-    if re.match(r"^(?:\$dr-codex-persona\b|dr\.? codex\s+(?:persona|role)\s*:)", head, re.I):
-        return None, True
+    mention = INVOCATION.match(head)
+    if mention:
+        head = head[mention.end():]
+    directive = DIRECTIVE.match(head)
+    role = None
+    if directive or (mention and (mention[1] or "").lower() == "-persona"):
+        label = head[directive.end():] if directive else head
+        match = SELECTION.match(label)
+        role = ROLE_NAME.get(match[1].strip().casefold()) if match else None
+        if role:
+            task = label[match.end():].lstrip(" \t\r\n;:—–-")
+            head = INVOCATION.sub("", task)
+        elif directive:
+            return None, True, False
+    request = LITERAL.sub(" ", head)
+    request = re.sub(r"^(?:please|(?:can|could|would) you(?: please)?|help me|let['’]s)\s+", "", request, flags=re.I)
+    verify = bool(VERIFY.match(request))
+    if role or PLAIN_TEXT.match(request):
+        return role, bool(role), verify
     for role, pattern in NATURAL:
-        if re.search(pattern, head, re.I):
-            return role, False
-    return None, False
+        if re.search(pattern, request, re.I):
+            return role, False, verify
+    return None, False, verify
 
 
 def role_context(role, explicit):
@@ -93,7 +138,7 @@ def open_private(path, flags, parent, cleanup, mode=0o600):
 def safe_rows(raw, now):
     try:
         rows = json.loads(raw)
-    except (ValueError, UnicodeError):
+    except (ValueError, RecursionError):
         return {}
     if not isinstance(rows, dict):
         return {}
@@ -152,6 +197,8 @@ def update_state(data_root, event, payload, explicit=False, verify=False):
         if event == "UserPromptSubmit":
             if row and row["turn"] == turn_key:
                 return {}
+            # Stable sorting uses insertion order for prompts in the same second.
+            rows.pop(key, None)
             rows[key] = {"turn": turn_key, "at": now, "explicit": explicit,
                          "verify": verify, "advised": False, "fails": []}
         elif not row or row["turn"] != turn_key:
@@ -182,7 +229,7 @@ def update_state(data_root, event, payload, explicit=False, verify=False):
             return {}
         if message:
             row["advised"] = True
-        bounded = dict(sorted(rows.items(), key=lambda item: item[1]["at"], reverse=True)[:MAX_SCOPES])
+        bounded = dict(sorted(rows.items(), key=lambda item: item[1]["at"])[-MAX_SCOPES:])
         output = json.dumps(bounded, separators=(",", ":")).encode("ascii")
         if len(output) <= LIMIT:
             os.lseek(fd, 0, os.SEEK_SET)
@@ -208,9 +255,9 @@ def handle(event, payload, data_root):
         prompt = payload.get("prompt")
         if not isinstance(prompt, str):
             return {}
-        role, explicit = select_role(prompt)
+        role, explicit, verify = classify_prompt(prompt)
         try:
-            update_state(data_root, event, payload, explicit, bool(VERIFY.search(prompt[:240].lstrip())))
+            update_state(data_root, event, payload, explicit, verify)
         except (OSError, ValueError, OverflowError):
             pass  # Optional state must not suppress explicit presentation or normal work.
         return role_context(role, explicit) if role else {}

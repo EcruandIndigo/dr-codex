@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Independent Consult"
-  short_description: "Plan and reconcile bounded independent evidence lanes when parallel review is authorized."
+  short_description: "Plan independent reviews and reconcile results"
+  default_prompt: "Use $dr-codex-parallel-consult to plan independent review assignments and explain how to reconcile the results."
 policy:
   allow_implicit_invocation: false

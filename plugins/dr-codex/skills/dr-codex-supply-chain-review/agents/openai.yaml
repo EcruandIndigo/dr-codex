@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Supply-Chain Evidence Review"
-  short_description: "Review one software artifact's provenance, dependency inventory, or release integrity evidence."
+  short_description: "Check artifact provenance and dependency coverage"
+  default_prompt: "Use $dr-codex-supply-chain-review to review the supplied artifact digest, provenance and dependency inventory for gaps."
 policy:
   allow_implicit_invocation: false

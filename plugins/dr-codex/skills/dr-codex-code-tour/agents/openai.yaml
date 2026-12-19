@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Code Tour"
-  short_description: "Prepare a version-bound, source-linked walkthrough for onboarding, a review, or a single flow."
+  short_description: "Tour one code path from entry point to outcome"
+  default_prompt: "Use $dr-codex-code-tour to walk me through this code path with links to the exact revision."
 policy:
   allow_implicit_invocation: false

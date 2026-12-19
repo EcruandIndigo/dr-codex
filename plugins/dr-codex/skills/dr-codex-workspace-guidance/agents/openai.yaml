@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Workspace Guidance"
-  short_description: "Review or draft a narrow repository instruction file for stable project conventions."
+  short_description: "Check repository instructions and local scope"
+  default_prompt: "Use $dr-codex-workspace-guidance to review which repository instructions apply here and flag conflicts without editing files."
 policy:
   allow_implicit_invocation: false

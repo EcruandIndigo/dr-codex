@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Reproducible Evaluation Design"
-  short_description: "Design a fair model or system comparison without claiming scores or running unapproved benchmarks."
+  short_description: "Design a fair comparison with fixed evaluation cases"
+  default_prompt: "Use $dr-codex-evaluation-design to design a matched comparison with fixed inputs, budgets and acceptance criteria."
 policy:
   allow_implicit_invocation: false

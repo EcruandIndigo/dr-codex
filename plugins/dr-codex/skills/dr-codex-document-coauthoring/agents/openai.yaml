@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Document Coauthoring"
-  short_description: "Draft or revise a specified technical document for a defined reader and decision."
+  short_description: "Draft or revise a technical document for its readers"
+  default_prompt: "Use $dr-codex-document-coauthoring to draft a revision for the intended reader, preserving prerequisites and open questions."
 policy:
   allow_implicit_invocation: false

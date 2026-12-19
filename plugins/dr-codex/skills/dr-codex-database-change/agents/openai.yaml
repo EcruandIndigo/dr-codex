@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Database Change"
-  short_description: "review a schema or data migration for compatibility, lock risk, reconciliation and rollback"
+  short_description: "Check migration compatibility, locks and recovery"
+  default_prompt: "Use $dr-codex-database-change to review this migration for compatibility and safe recovery before any data changes."
 policy:
   allow_implicit_invocation: false

@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex UI and Game Playtest"
-  short_description: "Evaluate a named interface interaction or playable scenario on the actual candidate."
+  short_description: "Check a UI flow or game interaction on a named build"
+  default_prompt: "Use $dr-codex-ui-playtest to assess this interaction on the supplied test build and report what could be verified."
 policy:
   allow_implicit_invocation: false

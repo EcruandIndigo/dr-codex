@@ -1,6 +1,6 @@
 interface:
   display_name: "Performance Assessment"
-  short_description: "Explicit Dr. Codex specialist: Performance Assessment"
-  default_prompt: "Use $dr-codex-performance on a bounded read-only task."
+  short_description: "Compare performance under matched conditions"
+  default_prompt: "Use $dr-codex-performance to compare these timings under matched conditions and check that outputs agree."
 policy:
   allow_implicit_invocation: false

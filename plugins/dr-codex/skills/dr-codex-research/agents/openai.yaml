@@ -1,6 +1,6 @@
 interface:
   display_name: "Technical Research"
-  short_description: "Explicit Dr. Codex specialist: Technical Research"
-  default_prompt: "Use $dr-codex-research on a bounded read-only task."
+  short_description: "Check technical claims against primary sources"
+  default_prompt: "Use $dr-codex-research to check this technical claim against versioned public sources and identify gaps."
 policy:
   allow_implicit_invocation: false

@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex MCP Interface Design"
-  short_description: "Design or review one MCP tool contract, its error semantics, and its authority boundary."
+  short_description: "Define MCP inputs, errors and permissions"
+  default_prompt: "Use $dr-codex-mcp-design to review this MCP tool contract for input validation, error handling and permissions."
 policy:
   allow_implicit_invocation: false

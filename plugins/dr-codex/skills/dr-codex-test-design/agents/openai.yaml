@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Test and Debugging Design"
-  short_description: "Choose a focused regression, property, or diagnosis check for a stated behavior question."
+  short_description: "Design a regression test for an observed failure"
+  default_prompt: "Use $dr-codex-test-design to propose a focused test that distinguishes this failure from the expected behavior."
 policy:
   allow_implicit_invocation: false

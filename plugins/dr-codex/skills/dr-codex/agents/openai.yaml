@@ -1,4 +1,6 @@
 interface:
   display_name: "Dr. Codex"
+  short_description: "Route an engineering consult to the right specialist"
+  default_prompt: "Use $dr-codex to assess this engineering decision and show the evidence and gaps."
 policy:
   allow_implicit_invocation: false

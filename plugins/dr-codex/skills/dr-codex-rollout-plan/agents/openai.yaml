@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Rollout Planning"
-  short_description: "Design a gated promotion, validation, and recovery plan without executing a deployment."
+  short_description: "Plan rollout stages, stop conditions and recovery"
+  default_prompt: "Use $dr-codex-rollout-plan to draft rollout stages, stop conditions and recovery steps without deploying."
 policy:
   allow_implicit_invocation: false

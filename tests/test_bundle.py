@@ -99,5 +99,25 @@ class Bundle(unittest.TestCase):
         self.assertEqual({p.name for p in (ROOT / 'tests').iterdir()
                           if p.name != '__pycache__'},
                          {'test_bundle.py', 'test_lifecycle_hooks.py'})
+
+    def test_picker_metadata(self):
+        labels = set()
+        for name in sorted(EXPECTED):
+            with self.subTest(name=name):
+                raw = (SKILLS / name / 'agents/openai.yaml').read_text()
+                # These three UI fields use one quoted scalar per line.
+                values = {}
+                for key in ('display_name', 'short_description', 'default_prompt'):
+                    matches = re.findall(rf'^  {key}: (.+)$', raw, re.M)
+                    self.assertEqual(len(matches), 1, key)
+                    values[key] = json.loads(matches[0])
+                label = values['display_name'].strip().casefold()
+                self.assertTrue(label)
+                self.assertNotIn(label, labels)
+                labels.add(label)
+                self.assertIn(len(values['short_description'].strip()), range(25, 65))
+                self.assertEqual(re.findall(r'\$([\w-]+)', values['default_prompt']), [name])
+
+
 if __name__ == '__main__':
     unittest.main()

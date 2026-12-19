@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Release Readiness"
-  short_description: "decide whether an exact release candidate meets evidence, approval, and recovery gates"
+  short_description: "Check release evidence, approvals and recovery"
+  default_prompt: "Use $dr-codex-release-readiness to assess release readiness from the supplied evidence without starting a rollout."
 policy:
   allow_implicit_invocation: false

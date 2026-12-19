@@ -153,6 +153,96 @@ class HookFixtures(unittest.TestCase):
         self.assertEqual(self.prompt(), "")
         self.assertEqual(outside.read_text(), SECRET)
 
+    def test_invocations_preserve_role_and_readback(self):
+        for i, text in enumerate((
+            "Dr. Codex persona: Architect\r\nVerify the final candidate.",
+            "$dr-codex-persona Architect — Validate this deliverable.",
+            "$dr-codex\nDr. Codex persona: Architect\nCheck the release.",
+            "Dr. Codex role: Architect\n$dr-codex:dr-codex-verification Check the result.",
+        )):
+            turn = f"verify-{i}"
+            with self.subTest(prompt=text):
+                self.assertIn("Architect", self.prompt(text, turn_id=turn))
+                patch = {"tool_name": "apply_patch", "turn_id": turn, "tool_use_id": "p1"}
+                self.assertIn("read back", self.call("PostToolUse", patch))
+                self.assertEqual(self.call("PostToolUse", {**patch, "tool_use_id": "p2"}), "")
+
+    def test_mention_is_not_a_role_selection(self):
+        for prefix in ("$", "$dr-codex:"):
+            with self.subTest(prefix=prefix):
+                self.assertIn("Explorer", self.prompt(prefix + "dr-codex Plan a migration"))
+                self.assertIn("Debugger", self.prompt(prefix + "dr-codex-persona Debug the failure."))
+                self.assertIn("Curator", self.prompt(prefix + "dr-codex-persona Curator"))
+                self.assertEqual(self.prompt(prefix + "dr-codex-persona-extra Plan a migration"), "")
+                turn = prefix + "negative"
+                self.prompt(prefix + "dr-codex-verification Do not verify the result.", turn_id=turn)
+                self.assertEqual(self.call("PostToolUse", {"tool_name": "apply_patch", "turn_id": turn}), "")
+
+    def test_literals_and_copyediting_stay_neutral(self):
+        for text in ("Review the spelling of architecture", "Reviewer: architecture",
+                     "Find the word 'skill' here", 'Why is the heading "Error" bold?',
+                     "Plan B is a title.", "Debugging errors is a heading."):
+            with self.subTest(prompt=text):
+                self.assertEqual(self.prompt(text), "")
+        self.assertIn("Debugger", self.prompt("Diagnose the 'checkout' regression."))
+        self.assertIn("Architect", self.prompt("Review the `gateway` boundary."))
+
+    def test_nested_state_does_not_silence_explicit_role(self):
+        self.prompt()
+        state = next(p for p in self.data.rglob("*") if p.is_file())
+        state.write_bytes(b"[" * 16000 + b"]" * 16000)
+        self.assertIn("Explorer", self.prompt("Dr. Codex persona: Explorer", turn_id="next"))
+
+    def test_burst_keeps_latest_scope_even_with_timestamp_ties(self):
+        import runpy
+        from unittest.mock import patch
+
+        handle = runpy.run_path(str(SCRIPT))["handle"]
+        with patch("time.time", return_value=1800000000):
+            for i in range(33):
+                prompt = dict(session_id=str(i), turn_id=TURN, cwd=CWD,
+                              hook_event_name="UserPromptSubmit", prompt="Verify the result")
+                handle("UserPromptSubmit", prompt, str(self.data))
+            event = dict(prompt, hook_event_name="PostToolUse", tool_name="apply_patch")
+            self.assertEqual(handle("PostToolUse", dict(event, session_id="0"), str(self.data)), {})
+            result = handle("PostToolUse", event, str(self.data))
+            self.assertIn("read back", result["hookSpecificOutput"]["additionalContext"])
+
+    def test_conversational_cues_and_neutral_controls(self):
+        for prompt, expected in (
+            ("Please give me a plan for the migration.", "Explorer"),
+            ("Which service should own these records?", "Architect"),
+            ("The build failed. Help me diagnose the cause.", "Debugger"),
+            ("Can you recommend a tool for tracing calls?", "Curator"),
+            ("Pick up from the last verified checkpoint.", "Trail Guide"),
+            ("Why is 500 larger than 403?", ""),
+            ("What is covered by this plan?", ""),
+            ("How do you spell architecture?", ""),
+            ("Who owns this bicycle?", ""),
+            ("How do I change the ownership of my car?", ""),
+            ("Review ownership of the new API.", "Architect"),
+        ):
+            with self.subTest(prompt=prompt):
+                hint = self.prompt(prompt)
+                if expected:
+                    self.assertIn(expected, hint)
+                else:
+                    self.assertEqual(hint, "")
+
+    def test_verification_after_edit_request(self):
+        for i, (text, expected) in enumerate((
+            ("Update the label and verify the saved result.", True),
+            ("Update the version in foo.py and verify the result.", True),
+            ("Dr. Codex persona: Explorer\nPlease fix this and verify the change.", True),
+            ("Change the label but do not verify the result.", False),
+            ('Edit the heading to "Check the result".', False),
+        )):
+            turn = f"compound-{i}"
+            with self.subTest(prompt=text):
+                self.prompt(text, turn_id=turn)
+                out = self.call("PostToolUse", {"tool_name": "apply_patch", "turn_id": turn})
+                self.assertEqual("read back" in out, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

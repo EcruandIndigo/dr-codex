@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Skill Selection and Design"
-  short_description: "Find a minimal capability or draft a skill contract only when reusable guidance is needed."
+  short_description: "Choose an existing skill or design a new one"
+  default_prompt: "Use $dr-codex-skill-design to decide whether an existing skill fits this task before drafting a new one."
 policy:
   allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 interface:
   display_name: "Incident Triage"
-  short_description: "Explicit Dr. Codex specialist: Incident Triage"
-  default_prompt: "Use $dr-codex-incident-triage on a bounded read-only task."
+  short_description: "Separate incident impact from suspected causes"
+  default_prompt: "Use $dr-codex-incident-triage to build an incident timeline from these records and identify what remains unverified."
 policy:
   allow_implicit_invocation: false

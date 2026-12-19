@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Observability and SLO"
-  short_description: "Define or verify an SLI/SLO for a named user journey and its supporting signal."
+  short_description: "Check a service signal against its SLO"
+  default_prompt: "Use $dr-codex-observability-slo to check this service objective against the supplied measurements and account for missing data."
 policy:
   allow_implicit_invocation: false

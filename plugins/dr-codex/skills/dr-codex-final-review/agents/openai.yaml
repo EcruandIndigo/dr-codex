@@ -1,4 +1,6 @@
 interface:
   display_name: "Final Review"
+  short_description: "Assess a candidate for independent final sign-off"
+  default_prompt: "Use $dr-codex-final-review to assess whether the exact candidate meets the final criteria and flag missing independent evidence."
 policy:
   allow_implicit_invocation: false

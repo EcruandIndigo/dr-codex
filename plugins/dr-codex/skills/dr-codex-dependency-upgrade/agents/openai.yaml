@@ -1,5 +1,6 @@
 interface:
   display_name: "Dr. Codex Dependency Upgrade"
-  short_description: "evaluate or apply a scoped dependency update against its lockfile and compatibility tests"
+  short_description: "Check a dependency upgrade against the lockfile"
+  default_prompt: "Use $dr-codex-dependency-upgrade to assess this dependency upgrade and identify compatibility checks before changing files."
 policy:
   allow_implicit_invocation: false
